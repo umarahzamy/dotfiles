@@ -1,18 +1,26 @@
 {
   "mcpServers": {
-    "cloudflare-docs": {
-      "url": "https://docs.mcp.cloudflare.com/mcp",
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "$env:CONTEXT7_API_KEY"
+      },
       "lifecycle": "keep-alive",
       "directTools": true
     },
-    "ketch": {
-      "command": "ketch",
-      "args": ["mcp", "serve"],
+    "codegraph": {
+      "command": "codegraph",
+      "args": ["serve", "--mcp"],
       "lifecycle": "keep-alive",
-      "directTools": true,
-      "env": {
-        "KETCH_CONTEXT7_API_KEY": "${KETCH_CONTEXT7_API_KEY}"
-      }
+      "directTools": [
+        "codegraph_search",
+        "codegraph_context",
+        "codegraph_trace",
+        "codegraph_explore",
+        "codegraph_node",
+        "codegraph_status",
+        "codegraph_files"
+      ]
     }
   }
 }
