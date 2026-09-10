@@ -79,6 +79,7 @@ if not vim.g.vscode then
   require("plugins.snacks")
   require("plugins.fff")
   require("plugins.grug-far")
+require("plugins.linecounter")
   require("plugins.nvim-tree")
   require("plugins.conform")
 end
