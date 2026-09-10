@@ -41,6 +41,52 @@ vim.lsp.config("yamlls", {
 vim.lsp.config("clangd", {
 	cmd = { "clangd", "--background-index" },
 })
+
+-- Vue hybrid mode: load Vue's TypeScript plugin in vtsls.
+-- mise keeps npm dependencies in a shared .mise/node_modules directory.
+local vue_plugin_location = vim.fs.joinpath(
+	vim.fn.fnamemodify(vim.fn.exepath("vue-language-server"), ":h:h"),
+	".mise"
+)
+local vue_plugin = {
+	name = "@vue/typescript-plugin",
+	location = vue_plugin_location,
+	enableForWorkspaceTypeScriptVersions = true,
+	languages = { "vue" },
+	configNamespace = "typescript",
+}
+vim.lsp.config("vtsls", {
+	settings = {
+		vtsls = {
+			autoUseWorkspaceTsdk = true,
+			tsserver = {
+				globalPlugins = { vue_plugin },
+			},
+		},
+	},
+	filetypes = {
+		"javascript",
+		"javascriptreact",
+		"typescript",
+		"typescriptreact",
+		"vue",
+	},
+})
+vim.lsp.config("vue_ls", {
+	-- mise's standalone install picked TypeScript 7, which lacks ts.server.protocol.
+	-- Use each project's TypeScript SDK when available.
+	cmd = function(dispatchers, config)
+		local cmd = { "vue-language-server", "--stdio" }
+		local root_dir = (config or {}).root_dir
+		if root_dir then
+			local tsdk = vim.fs.joinpath(root_dir, "node_modules", "typescript", "lib")
+			if vim.fn.isdirectory(tsdk) == 1 then
+				table.insert(cmd, "--tsdk=" .. tsdk)
+			end
+		end
+		return vim.lsp.rpc.start(cmd, dispatchers)
+	end,
+})
 -- attach handler: buffer-local keymaps (must be registered before servers attach) ──
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(ev)
