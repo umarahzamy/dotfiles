@@ -1,0 +1,17 @@
+{{ if ne .chezmoi.os "linux" -}}
+.bashrc
+.tmux.conf
+.config/atuin/**
+.config/bash/**
+.config/foot/**
+.config/gitui/**
+.config/zathura/**
+{{ end -}}
+{{ if ne .chezmoi.os "windows" -}}
+.config/powershell/**
+AppData/**
+Documents/PowerShell/**
+scoop/**
+.npmrc
+.pgpass.exmaple
+{{ end -}}

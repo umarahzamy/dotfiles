@@ -3,19 +3,21 @@ if [[ -f ~/.exports.sh ]]; then
   source ~/.exports.sh
 fi
 
-dotfiles() { git --git-dir="$HOME/dotfiles-linux" --work-tree="$HOME" "$@"; }
+dotfiles() {
+  local repo_dir
+  repo_dir=$(chezmoi source-path) || return
+  git -C "$repo_dir" "$@"
+}
 
 gitdot() {
   type -P gitui &>/dev/null || {
     echo "gitui not found" >&2
     return 1
   }
-  export GIT_DIR="$HOME/dotfiles-linux"
-  export GIT_WORK_TREE="$HOME"
-  gitui
-  unset GIT_DIR GIT_WORK_TREE
+  local repo_dir
+  repo_dir=$(chezmoi source-path) || return
+  GIT_DIR="$repo_dir/.git" GIT_WORK_TREE="$repo_dir" gitui
 }
-
 yazi() {
   type -P yazi &>/dev/null || {
     echo "yazi not found" >&2

@@ -19,6 +19,25 @@ end)
 vim.keymap.set("n", "<C-w>q", function()
   vscode.action("workbench.action.closeEditorsInGroup")
 end)
+-- Open one empty scratch buffer once nvim is fully loaded (VimEnter).
+-- Requested from nvim, so the buffer can never appear before nvim is up.
+vim.api.nvim_create_autocmd("VimEnter", {
+  once = true,
+  callback = function()
+    vscode.eval_async("return vscode.window.tabGroups.all.some(g => g.tabs.length > 0)", {
+      callback = function(err, has_editor)
+        if not err and not has_editor then
+          vscode.action("workbench.action.files.newUntitledFile")
+        end
+      end,
+    })
+  end,
+  desc = "open scratch buffer once nvim is up",
+})
+
+vim.keymap.set("n", "<leader>o", function()
+  vscode.action("outline.focus")
+end, { desc = "focus outline" })
 vim.keymap.set("n", "<leader>bd", function()
   vscode.action("workbench.action.closeActiveEditor")
 end)
