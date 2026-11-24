@@ -1,0 +1,13 @@
+{{ if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = 'Stop'
+if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
+  if (Get-Command scoop -ErrorAction SilentlyContinue) {
+    scoop install mise
+  } elseif (Get-Command winget -ErrorAction SilentlyContinue) {
+    winget install --id jdx.mise --exact --silent --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  } else {
+    throw 'Install mise with Scoop or winget first.'
+  }
+}
+{{ end -}}

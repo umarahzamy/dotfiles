@@ -1,0 +1,15 @@
+{{ if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = 'Stop'
+$misePath = @(
+  "$env:USERPROFILE\.local\bin\mise.exe",
+  "$env:USERPROFILE\scoop\shims\mise.exe",
+  "$env:LOCALAPPDATA\mise\bin\mise.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $misePath) {
+  $mise = Get-Command mise -ErrorAction SilentlyContinue
+  if ($mise) { $misePath = $mise.Source }
+}
+if (-not $misePath) { throw 'mise was not found after installation.' }
+& $misePath install
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+{{ end -}}

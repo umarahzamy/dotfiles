@@ -10,6 +10,13 @@ if ((Test-Path $__gitBin) -and ($env:Path -notlike "*$__gitBin*")) {
 }
 Remove-Variable -Name '__gitBin' -ErrorAction SilentlyContinue
 
+# mise's Windows installer places mise.exe in ~/.local/bin.
+$__miseBin = "$HOME\.local\bin"
+if ((Test-Path "$__miseBin\mise.exe") -and (($env:Path -split ';') -notcontains $__miseBin)) {
+  $env:Path = "$__miseBin;$env:Path"
+}
+Remove-Variable -Name '__miseBin' -ErrorAction SilentlyContinue
+
 if (Get-Command mise -ErrorAction SilentlyContinue) {
   # persist shims for -NoProfile / cmd / batch
   $__shims = "$env:LOCALAPPDATA\mise\shims"

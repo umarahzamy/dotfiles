@@ -1,0 +1,13 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+set -eu
+mise_bin=$(command -v mise || true)
+if [ -z "$mise_bin" ] && [ -x "$HOME/.local/bin/mise" ]; then
+  mise_bin="$HOME/.local/bin/mise"
+fi
+if [ -z "$mise_bin" ]; then
+  echo "mise was not found after installation" >&2
+  exit 1
+fi
+"$mise_bin" install
+{{ end -}}

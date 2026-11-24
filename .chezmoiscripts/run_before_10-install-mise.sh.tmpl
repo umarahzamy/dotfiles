@@ -1,0 +1,15 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+set -eu
+if command -v mise >/dev/null 2>&1; then
+  exit 0
+fi
+command -v curl >/dev/null 2>&1 || {
+  echo "curl is required to install mise" >&2
+  exit 1
+}
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT HUP INT TERM
+curl --fail --location --silent --show-error https://mise.run -o "$installer"
+sh "$installer"
+{{ end -}}
