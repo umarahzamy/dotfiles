@@ -1,0 +1,5 @@
+[settings]
+minimum_release_age = "3d"
+minimum_release_age_excludes = ["npm:@earendil-works/pi-coding-agent"]
+tool_update.global_auto = true
+self_update.auto = true

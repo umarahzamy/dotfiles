@@ -1,0 +1,18 @@
+# Others (a-z sort by name, method/org skipped)
+[tools]
+hunk = { version = "latest", os = ["linux"] }
+"github:nektos/act" = "0.2.89"
+"conda:make" = "4.4.1"
+"github:ast-grep/ast-grep" = "latest"
+"github:atuinsh/atuin" = "latest"
+"github:ccache/ccache" = "4.13.6"
+"github:containers/libhvee" = { version = "0.11.0", os = ["windows"] } # kvpctl
+"github:extrawurst/gitui" = "latest"
+"github:herdrdev/herdr" = "latest"
+"github:jesseduffield/lazygit" = "latest"
+"github:mstorsjo/llvm-mingw" = { version = "20260908", os = ["windows"], asset_pattern = "llvm-mingw-{{ version }}-ucrt-x86_64.zip" }
+"github:neovim/neovim" = "latest"
+"github:Perfare/Il2CppDumper" = { version = "latest", os = ["windows"], asset_pattern = "Il2CppDumper-win-v{{ version }}.zip" }
+"npm:@earendil-works/pi-coding-agent" = "latest"
+"github:tree-sitter/tree-sitter" = { version = "0.27.2", asset_pattern = "tree-sitter-cli-{{ os() }}-{{ arch() }}.zip" }
+"github:sxyazi/yazi" = "latest"
