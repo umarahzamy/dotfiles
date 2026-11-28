@@ -1,29 +1,38 @@
+export PI_FFF_MODE="override"
+
+export FFF_FRECENCY_DB="$HOME/.cache/fff/pi/frecency.mdb"
+export FFF_HISTORY_DB="$HOME/.cache/fff/pi/history.mdb"
+
+export FFF_ENABLE_ROOT_SCAN="0"
+export FFF_ENABLE_HOME_SCAN="0"
+
+export CC="gcc"
+
+export PGPASSFILE="$HOME/.pgpass"
+
+export EDITOR="nvim"
+
+export PATH="$HOME/go/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$PATH"
+
+if command -v gh >/dev/null 2>&1; then
+  if __github_token="$(gh auth token 2>/dev/null)"; then
+    export GITHUB_TOKEN="$__github_token"
+  fi
+  unset __github_token
+fi
+
 # Source local env vars (outside git tree — survives checkout)
 if [[ -f ~/.exports.sh ]]; then
   source ~/.exports.sh
 fi
 
-dotfiles() {
-  local repo_dir
-  repo_dir=$(chezmoi source-path) || return
-  git -C "$repo_dir" "$@"
-}
-
-gitdot() {
-  type -P gitui &>/dev/null || {
-    echo "gitui not found" >&2
-    return 1
-  }
-  local repo_dir
-  repo_dir=$(chezmoi source-path) || return
-  GIT_DIR="$repo_dir/.git" GIT_WORK_TREE="$repo_dir" gitui
-}
 yazi() {
   type -P yazi &>/dev/null || {
     echo "yazi not found" >&2
     return 1
   }
-  if (( $# == 0 )); then
+  if (($# == 0)); then
     command yazi "$PWD"
   else
     command yazi "$@"
@@ -58,6 +67,7 @@ fi
 if command -v atuin &>/dev/null; then
   eval "$(atuin init bash)"
 fi
+
 alias rpi='pi --resume'
 alias cpi='pi --continue'
 alias nspi='pi --no-session'

@@ -1,58 +1,43 @@
+$env:PI_FFF_MODE = "override"
+$env:XDG_CONFIG_HOME = "$HOME\.config"
+
+$env:FFF_FRECENCY_DB = "$HOME\.cache\fff\pi\frecency.mdb"
+$env:FFF_HISTORY_DB = "$HOME\.cache\fff\pi\history.mdb"
+
+$env:FFF_ENABLE_ROOT_SCAN = "0"
+$env:FFF_ENABLE_HOME_SCAN = "0"
+
+$env:CC = "gcc"
+$env:CFLAGS = "--target=x86_64-w64-windows-gnu"
+
+$env:PGPASSFILE = "$HOME\.pgpass"
+
+$env:EDITOR = "nvim"
+
+$env:Path = "$HOME\go\bin;$env:Path"
+$env:Path = "$HOME\.cargo\bin;$env:Path"
+
+if (Get-Command gh -ErrorAction SilentlyContinue) {
+  $__githubToken = & gh auth token 2>$null
+  if ($LASTEXITCODE -eq 0 -and $__githubToken) {
+    $env:GITHUB_TOKEN = "$__githubToken"
+  }
+  Remove-Variable -Name '__githubToken' -ErrorAction SilentlyContinue
+}
+
 # untracked local env vars
 $exportsFile = "$HOME\.exports.ps1"
 if (Test-Path $exportsFile) {
   . $exportsFile
 }
 
-$__gitBin = "$HOME\scoop\apps\git\current\bin"
-if ((Test-Path $__gitBin) -and ($env:Path -notlike "*$__gitBin*")) {
-  $env:Path = "$__gitBin;$env:Path"
-}
-Remove-Variable -Name '__gitBin' -ErrorAction SilentlyContinue
-
-# mise's Windows installer places mise.exe in ~/.local/bin.
-$__miseBin = "$HOME\.local\bin"
-if ((Test-Path "$__miseBin\mise.exe") -and (($env:Path -split ';') -notcontains $__miseBin)) {
-  $env:Path = "$__miseBin;$env:Path"
-}
-Remove-Variable -Name '__miseBin' -ErrorAction SilentlyContinue
+# Git
+$env:Path = "$HOME\scoop\apps\git\current\bin;$env:Path"
+# mise
+$env:Path = "$HOME\.local\bin;$env:Path"
 
 if (Get-Command mise -ErrorAction SilentlyContinue) {
-  # persist shims for -NoProfile / cmd / batch
-  $__shims = "$env:LOCALAPPDATA\mise\shims"
-  if ($env:LOCALAPPDATA -and (Test-Path 'HKCU:\Environment')) {
-    $__key = Get-Item 'HKCU:\Environment'
-    try { $__kind = $__key.GetValueKind('Path') }
-    catch { $__kind = [Microsoft.Win32.RegistryValueKind]::ExpandString }
-    $__raw = $__key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
-    if ($__raw -notlike "*$__shims*") {
-      $__new = if ([string]::IsNullOrWhiteSpace($__raw)) { $__shims } else { "$__raw;$__shims" }
-      $__key.SetValue('Path', $__new, $__kind)
-    }
-    Remove-Variable -Name '__key','__kind','__raw','__new' -ErrorAction SilentlyContinue
-  }
-  Remove-Variable -Name '__shims' -ErrorAction SilentlyContinue
-
   (&mise activate pwsh) | Out-String | Invoke-Expression
-}
-
-function dotfiles {
-    git --git-dir=$HOME\dotfiles-windows --work-tree=$HOME @args
-}
-
-function gitdot {
-    if (-not (Get-Command gitui -ErrorAction SilentlyContinue)) {
-        Write-Error "gitui not found"
-        return 1
-    }
-    $env:GIT_DIR = "$HOME/dotfiles-windows"
-    $env:GIT_WORK_TREE = "$HOME"
-    try {
-        gitui
-    } finally {
-        Remove-Item Env:GIT_DIR -ErrorAction SilentlyContinue
-        Remove-Item Env:GIT_WORK_TREE -ErrorAction SilentlyContinue
-    }
 }
 
 Import-Module PSReadLine -ErrorAction SilentlyContinue
