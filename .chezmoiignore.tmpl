@@ -1,4 +1,5 @@
-{{ if ne .chezmoi.os "linux" -}}
+{{- if not (and (eq .chezmoi.os "linux") (not (.chezmoi.kernel.osrelease | lower | contains "microsoft"))) -}}
+# Linux only
 .bashrc
 .tmux.conf
 .config/atuin/**
@@ -6,12 +7,20 @@
 .config/foot/**
 .config/gitui/**
 .config/zathura/**
-{{ end -}}
-{{ if ne .chezmoi.os "windows" -}}
+{{- end -}}
+
+{{- if and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
+# WSL only
+
+{{- end -}}
+
+{{- if ne .chezmoi.os "windows" -}}
+# Windows only
 .config/powershell/**
 AppData/**
 Documents/PowerShell/**
 scoop/**
 .npmrc
 .pgpass.exmaple
-{{ end -}}
+
+{{- end -}}
