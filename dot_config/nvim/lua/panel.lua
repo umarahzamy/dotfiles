@@ -261,49 +261,13 @@ local function schedule_resize_terminal_list()
   vim.defer_fn(resize_terminal_list, 20)
 end
 
-local function terminal_title(buf)
-  local title = vim.b[buf].term_title
-  if not title or title == "" then
-    local info
-    local job = vim.b[buf].terminal_job_id
-    if job then
-      local ok, result = pcall(vim.api.nvim_get_chan_info, job)
-      if ok then
-        info = result
-      end
-    end
-    title = info and info.argv and info.argv[1] or "Terminal"
-  elseif title:match("^term://") then
-    title = title:match(":([^:]*)$") or title
-  end
-  return title:gsub("^.*/", "")
-end
-
-local function short_terminal_title(buf)
-  local title = terminal_title(buf)
-  local prefix, process = title:match("^(.-)%s+::%s+(.+)$")
-  if process then
-    title = prefix == "ssh" and "ssh" or process
-  end
-  return title:gsub("^.*/", "")
-end
-
--- Default mode shows the foreground PTY process. Set
--- vim.g.panel_terminal_name_mode = "title" to show the terminal's full title instead.
 local function render_terminal_list()
   sync_terminal_buffers()
   local buf = setup_terminal_list_buffer()
   local lines = {}
   local sessions = live_terminal_buffers()
-  local title_mode = vim.g.panel_terminal_name_mode == "title"
-  for i, term_buf in ipairs(sessions) do
-    local title
-    if title_mode then
-      title = terminal_title(term_buf)
-    else
-      title = vim.b[term_buf].panel_process_name or short_terminal_title(term_buf)
-    end
-    lines[i] = title or ("Terminal " .. i)
+  for i in ipairs(sessions) do
+    lines[i] = tostring(i)
   end
   if #lines == 0 then
     lines[1] = "No terminals"
@@ -356,84 +320,6 @@ local function ensure_terminal_list_window(term_win)
   return win
 end
 
-local process_timer
-
-local function poll_terminal_process(buf)
-  if vim.g.panel_terminal_name_mode == "title" or not terminal_running(buf) then
-    return
-  end
-  local job = vim.b[buf].terminal_job_id
-  if not job then
-    return
-  end
-  local ok, info = pcall(vim.api.nvim_get_chan_info, job)
-  if not ok or not info.pty then
-    return
-  end
-
-  local tty = info.pty:gsub("^/dev/", "")
-  vim.system({
-    "ps",
-    "-t",
-    tty,
-    "--sort=pid",
-    "-o",
-    "tpgid=,pgid=,pid=,stat=,comm=",
-  }, { text = true }, function(result)
-    if result.code ~= 0 then
-      return
-    end
-    local foreground
-    for _, line in ipairs(vim.split(result.stdout, "\n", { trimempty = true })) do
-      local tpgid, pgid, _, state, command =
-        line:match("^%s*(%d+)%s+(%d+)%s+(%d+)%s+(%S+)%s+(.+)$")
-      if tpgid and tpgid == pgid and not state:find("Z", 1, true) then
-        foreground = command:gsub("^%s+", ""):gsub("%s+$", "")
-      end
-    end
-    if foreground and foreground ~= "" then
-      vim.schedule(function()
-        if vim.api.nvim_buf_is_valid(buf) and vim.b[buf].panel_process_name ~= foreground then
-          vim.b[buf].panel_process_name = foreground
-          if terminal_list_window() then
-            render_terminal_list()
-          end
-        end
-      end)
-    end
-  end)
-end
-
-local function stop_process_polling()
-  if process_timer then
-    process_timer:stop()
-    process_timer:close()
-    process_timer = nil
-  end
-end
-
-local function start_process_polling()
-  if process_timer then
-    return
-  end
-  process_timer = vim.uv.new_timer()
-  -- Poll foreground jobs frequently without excessive per-session ps overhead.
-  local interval = tonumber(vim.g.panel_terminal_process_poll_ms) or 100
-  interval = math.max(100, interval)
-  process_timer:start(50, interval, vim.schedule_wrap(function()
-    if not terminal_panel_open() then
-      stop_process_polling()
-      return
-    end
-    if vim.g.panel_terminal_name_mode ~= "title" then
-      sync_terminal_buffers()
-      for _, buf in ipairs(terminal_buffers) do
-        poll_terminal_process(buf)
-      end
-    end
-  end))
-end
-
 local function maximize_window(win)
   if vim.api.nvim_win_is_valid(win) then
     vim.api.nvim_set_current_win(win)
@@ -462,7 +348,6 @@ local function hide_terminal()
   if win then
     vim.api.nvim_win_hide(win)
   end
-  stop_process_polling()
 end
 
 local function close_problems()
@@ -551,7 +436,6 @@ local function show_terminal()
   ensure_terminal_list_window(win)
   render_terminal_list()
   apply_panel_size("terminal", win)
-  start_process_polling()
   focus_terminal(win)
 end
 
@@ -760,7 +644,6 @@ function M.new_terminal()
   ensure_terminal_list_window(win)
   render_terminal_list()
   apply_panel_size("terminal", win)
-  start_process_polling()
   refresh_tabbars()
   focus_terminal(win)
 end
@@ -912,25 +795,6 @@ function M.setup()
     M.toggle()
   end, { desc = "panel: close current view from Terminal" })
 
-  vim.api.nvim_create_autocmd("TermRequest", {
-    group = group,
-    callback = function(ev)
-      local sequence = ev.data and ev.data.sequence or ""
-      local title_changed = sequence:find("\27]0;", 1, true)
-        or sequence:find("\27]1;", 1, true)
-        or sequence:find("\27]2;", 1, true)
-      if title_changed then
-        vim.b[ev.buf].panel_process_name = nil
-        if terminal_list_window() then
-          vim.schedule(render_terminal_list)
-        end
-      end
-    end,
-  })
-  vim.api.nvim_create_autocmd("VimLeavePre", {
-    group = group,
-    callback = stop_process_polling,
-  })
   vim.api.nvim_create_autocmd("TermClose", {
     group = group,
     callback = function(ev)
