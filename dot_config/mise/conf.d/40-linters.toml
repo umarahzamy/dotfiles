@@ -3,11 +3,11 @@
 "conda:ansible-lint" = "25.12.1"
 # "npm:@biomejs/biome" = "2.5.4" lint
 # "conda:clang-tools" = "22.1.8" clang-tidy
-"github:hadolint/hadolint" = "2.14.0"
-"github:astral-sh/ruff" = "0.16.8"
-"github:Kampfkarren/selene" = { version = "0.31.0", bin = "selene" }
-"github:koalaman/shellcheck" = "0.11.0"
+"aqua:hadolint/hadolint" = "2.14"
+"aqua:astral-sh/ruff" = "0.16"
+"aqua:Kampfkarren/selene" = "0.31"
+"aqua:koalaman/shellcheck" = "0.11"
 "conda:sqlfluff" = "4.2.2"
-"github:terraform-linters/tflint" = "0.63.1"
+"aqua:terraform-linters/tflint" = "0.63"
 # "github:tombi-toml/tombi" = "1.2.4" lint
 "conda:yamllint" = "1.37.1"
