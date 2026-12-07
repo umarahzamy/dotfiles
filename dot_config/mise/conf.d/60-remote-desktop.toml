@@ -1,0 +1,5 @@
+# Remote desktop (a-z sort by name, method/org skipped)
+[tools]
+"cargo:https://github.com/Devolutions/IronRDP" = { version = "latest", os = ["linux"], crate = "ironrdp-viewer", bin = "ironrdp-viewer", features = [
+  "openh264"
+] }
