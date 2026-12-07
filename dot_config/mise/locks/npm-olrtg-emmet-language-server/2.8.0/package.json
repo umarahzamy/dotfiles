@@ -1,0 +1,7 @@
+{
+  "name": "mise-npm-install",
+  "private": true,
+  "dependencies": {
+    "@olrtg/emmet-language-server": "2.8.0"
+  }
+}
