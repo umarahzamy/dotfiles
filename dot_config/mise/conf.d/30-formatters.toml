@@ -7,6 +7,6 @@
 "aqua:mvdan/sh" = "3.14"
 "npm:sql-formatter" = "15.7.4"
 "aqua:JohnnyMorganz/StyLua" = "2.5"
-"aqua:tombi-toml/tombi" = "1.2"
+"aqua:tombi-toml/tombi" = "1.11"
 "aqua:typstyle-rs/typstyle" = "0.15"
 "aqua:google/yamlfmt" = "0.21"
