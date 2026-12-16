@@ -144,7 +144,30 @@ if not vim.g.vscode then
 		desc = "enter terminal mode when entering a terminal buffer",
 	})
 
-	vim.keymap.set("n", "<leader>qq", ":qa!<CR>", { desc = "quit all" })
+vim.keymap.set("n", "<leader>qq", function()
+	local failed = {}
+	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+		if
+			vim.api.nvim_buf_is_loaded(bufnr)
+			and vim.bo[bufnr].modified
+			and vim.bo[bufnr].buftype == ""
+			and vim.bo[bufnr].modifiable
+			and not vim.bo[bufnr].readonly
+			and vim.api.nvim_buf_get_name(bufnr) ~= ""
+		then
+			vim.api.nvim_buf_call(bufnr, function()
+				local ok = pcall(vim.cmd, "silent! update")
+				if not ok then
+					failed[#failed + 1] = vim.api.nvim_buf_get_name(bufnr)
+				end
+			end)
+		end
+	end
+	if #failed > 0 then
+		vim.notify(("could not save: %s"):format(table.concat(failed, ", ")), vim.log.levels.WARN)
+	end
+	vim.cmd("quitall!")
+end, { desc = "save all then quit" })
 
 	vim.g.autosave_delay_ms = 4000 -- VS Code files.autoSaveDelay equivalent
 	require("plugins.autosave")
