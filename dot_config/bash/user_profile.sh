@@ -67,10 +67,6 @@ fi
 if command -v atuin &>/dev/null; then
   eval "$(atuin init bash)"
 fi
-if command -v direnv &>/dev/null; then
-  eval "$(direnv hook bash)"
-fi
-
 alias rpi='pi --resume'
 alias cpi='pi --continue'
 alias nspi='pi --no-session'
