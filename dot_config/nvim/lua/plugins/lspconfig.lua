@@ -20,7 +20,7 @@ vim.keymap.set("i", "<Tab>", function()
 	return vim.fn.pumvisible() == 1 and "<C-y>" or "<Tab>"
 end, { expr = true, desc = "complete: accept" })
 
--- typst: formatting owned by conform (typstyle); disable tinymist's embedded formatter
+-- typst: formatting owned by mise (typstyle); disable tinymist's embedded formatter
 vim.lsp.config["tinymist"] = vim.lsp.config["tinymist"] or {}
 vim.lsp.config["tinymist"].settings = { tinymist = { formatterMode = "disable" } }
 

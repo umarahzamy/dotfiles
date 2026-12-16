@@ -58,13 +58,11 @@ vim.keymap.set("c", "<A-k>", "<C-p>", { desc = "command line: previous suggestio
 -- packages
 vim.pack.add({
 	{ src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
-	{ src = "https://github.com/stevearc/conform.nvim", name = "conform" },
 	{ src = "https://github.com/tpope/vim-fugitive", name = "fugitive" },
 	{ src = "https://github.com/dmtrKovalenko/fff.nvim", name = "fff" },
 	{ src = "https://github.com/folke/flash.nvim", name = "flash" },
 	{ src = "https://github.com/MagicDuck/grug-far.nvim", name = "grug-far" },
 	{ src = "https://github.com/neovim/nvim-lspconfig", name = "lspconfig" },
-	{ src = "https://github.com/mfussenegger/nvim-lint", name = "nvim-lint" },
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", name = "nvim-treesitter" },
 	{ src = "https://github.com/HiPhish/rainbow-delimiters.nvim", name = "rainbow-delimiters.nvim" },
 	{ src = "https://github.com/stevearc/aerial.nvim", name = "aerial" },
@@ -155,8 +153,6 @@ if not vim.g.vscode then
 	require("plugins.fff")
 	require("plugins.grug-far")
 	require("plugins.linecounter")
-	require("plugins.conform")
-	require("plugins.lint")
 	require("plugins.lspconfig")
 	require("plugins.treesitter")
 	require("plugins.aerial")
